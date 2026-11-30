@@ -574,6 +574,50 @@ def DOShighsymmetry(SolverTwoDimensions):
     ax_dos.set_xlabel('DOS')
     ax_dos.set_title('Density of States')
 
+
+def DOS(SolverTwoDimensions):
+    alleigenvalues, dimensions =SolverTwoDimensions.eigenvalues_solver()
+    bins = 50  # bins for histogram DOS
+    setsofeigenvalues = alleigenvalues.shape[0]  # amount of slices
+    energy_min = np.min(alleigenvalues) #starting point histogram
+    energy_max = np.max(alleigenvalues) #ending point histogram
+    bin_edges = np.linspace(energy_min, energy_max, bins + 1)
+
+    #using bar3d() function for 3d histogram requires (x,y,z) positions for the 3d bars
+    x = []
+    for i in range(setsofeigenvalues):
+        templist = []
+        for j in range(bins):
+            templist.append(j + 1)
+        x.extend(templist)
+    y=[]
+    for i in range(setsofeigenvalues):
+        binslist=(i+1)*np.ones(bins)
+        y.extend(binslist)
+    z = np.zeros(bins * setsofeigenvalues)
+
+    #arguments dx, dy, dz describe bar dimensions
+    dx = np.ones(bins * setsofeigenvalues) * (bin_edges[1] - bin_edges[0]) * 0.5
+    dy = np.ones(bins * setsofeigenvalues) * 0.5
+    #the height of the bar is the DOS:
+    dz = []
+    for i in range(setsofeigenvalues):
+        histogram, bin_edges = np.histogram(alleigenvalues[i,:,:].flatten(),bins=bins,range=[energy_min,energy_max])
+        #going through all k_y slices of the eigenvalues for one k_x
+        dz.extend(histogram)
+
+
+    #plot
+    fig, ax = plt.subplots(subplot_kw={"projection": "3d"})
+    ax.bar3d(x, y, z, dx, dy, dz)
+
+    ax.set_xlabel('bins')
+    ax.set_ylabel('slice nr')
+    ax.set_zlabel('DOS')
+    ax.set_title('Density of States')
+    plt.show()
+
+
 if __name__ == "__main__":
     # testing solver and plotter using simplified system
     test = GraphenePz(energy2p=0, t=-3.033, s=0.129, amount=500)
@@ -603,4 +647,5 @@ if __name__ == "__main__":
     # graphene_plotter.plotter_highsympoints(axes3D, linecolor='maroon',
     #                                        labelcolor='red')
     DOShighsymmetry(graphene_solver)
+    DOS(graphene_solver)
     plt.show()
