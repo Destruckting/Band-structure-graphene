@@ -6,7 +6,7 @@ graphene using only the 2p_z orbitals and using the 2s and all 2p orbitals.
 Dylan Assinner (dylan.assinner@student.uantwerpen.be) and
 Ella Bernaerts (ella.bernaerts@student.uantwerpen.be)
 
-last updated: 2026-11-19
+last updated: 2026-11-30
 """
 
 from abc import ABC, abstractmethod
@@ -560,7 +560,19 @@ class Visualizer:
         secondax.tick_params(axis='y', which='both', direction='in')
         secondax.set_yticklabels([])
         return ax
-
+def DOShighsymmetry(SolverTwoDimensions):
+    alleigenvalues, dimensions = SolverTwoDimensions.eigenvalues_solver()
+    listofeigenvalues=alleigenvalues.flatten()
+    graphene_plotter = Visualizer(SolverTwoDimensions)
+    #reuse axis made in visualiser
+    ax_band = graphene_plotter.highsym_bs()
+    fig = ax_band.figure
+    ax_band.set_position([0.05, 0.1, 0.6, 0.8]) #[left,bottom,width,height]
+    ax_dos=fig.add_axes([0.7, 0.1, 0.25, 0.8],sharey=ax_band)
+    ax_dos.hist(listofeigenvalues, bins=50, orientation='horizontal', edgecolor='darkslategray', density=True)
+    ax_band.set_title(r'Bandstructure Graphene (2s, 2p$_x$,2$p_y$,2$p_z$)')
+    ax_dos.set_xlabel('DOS')
+    ax_dos.set_title('Density of States')
 
 if __name__ == "__main__":
     # testing solver and plotter using simplified system
@@ -590,4 +602,5 @@ if __name__ == "__main__":
                      r' for high symmetry points', fontsize=16)
     # graphene_plotter.plotter_highsympoints(axes3D, linecolor='maroon',
     #                                        labelcolor='red')
+    DOShighsymmetry(graphene_solver)
     plt.show()
