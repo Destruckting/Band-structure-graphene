@@ -560,6 +560,29 @@ class Visualizer:
         secondax.tick_params(axis='y', which='both', direction='in')
         secondax.set_yticklabels([])
         return ax
+
+    def fermi_level_2D(self, ax):
+        """adds the Fermi level to the 2D plot"""
+        fermi=np.zeros(100)
+        _, distances = self.solver.material.high_symmetry_vector()
+        x=np.linspace(-distances.long, distances.short+distances.med, 100)
+        ax.plot(x,fermi, color='r', label='Fermi level')
+
+    def fermi_level_3D(self, ax):
+        """adds the Fermi level plane to a 3Dplot"""
+        x, y = np.meshgrid(self.solver.kxa, self.solver.kya, indexing="ij")
+        abs_x = np.abs(x)
+        abs_y = np.abs(y)
+        radius = np.sqrt(self.solver.points.K.x ** 2 +
+                         self.solver.points.K.y ** 2)
+        outside_hex = ((abs_x > radius * np.sqrt(3) / 2) |
+                       (abs_y + abs_x / np.sqrt(3) > radius))
+        # plotting eigenvalues
+        fermi= np.zeros((len(x), len(y)))
+        fermi[outside_hex] = np.nan
+        ax.plot_surface(x, y, fermi, color="red", edgecolor="maroon",
+                            linewidth=0.5)
+
 def DOShighsymmetry(SolverTwoDimensions):
     alleigenvalues=SolverTwoDimensions.eigenvalues_high_simmetry()
     listofeigenvalues=alleigenvalues.flatten()
@@ -609,12 +632,12 @@ def DOS(SolverTwoDimensions):
 
     #plot
     fig, ax = plt.subplots(subplot_kw={"projection": "3d"})
-    ax.bar3d(x, y, z, dx, dy, dz)
+    ax.bar3d(z, y, x, dz, dy, dx)
 
-    ax.set_xlabel('bins')
+    ax.set_zlabel('bins')
     ax.set_ylabel('slice nr')
-    ax.set_zlabel('DOS')
-    ax.set_title('Density of States')
+    ax.set_xlabel('DOS')
+    ax.set_title('Density of States full BS')
     plt.show()
 
 
@@ -641,11 +664,13 @@ if __name__ == "__main__":
     axes = graphene_plotter.highsym_bs()
     axes.set_title(r'Brilluin zone Graphene (2s, 2p$_x$, 2p$_y$, 2p$_z$)'
                    r' for high symmetry points', fontsize=16)
+    graphene_plotter.fermi_level_2D(axes)
     axes3D = graphene_plotter.clipped_plotter()
     axes3D.set_title(r'Brilluin zone Graphene (2s, 2p$_x$, 2p$_y$, 2p$_z$)'
                      r' for high symmetry points', fontsize=16)
+    graphene_plotter.fermi_level_3D(axes3D)
     # graphene_plotter.plotter_highsympoints(axes3D, linecolor='maroon',
-    #                                        labelcolor='red')
+                                           # labelcolor='red')
     DOShighsymmetry(graphene_solver)
     DOS(graphene_solver)
     plt.show()
