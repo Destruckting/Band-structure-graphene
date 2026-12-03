@@ -619,19 +619,19 @@ def DOS(SolverTwoDimensions):
 
 
 if __name__ == "__main__":
-    # testing solver and plotter using simplified system
-    test = GraphenePz(energy2p=0, t=-3.033, s=0.129, amount=500)
-    testsolve = SolverTwoDimensions(test)
-    testplot = Visualizer(testsolve)
-    axtest = testplot.highsym_bs()
-    axtest.set_title(r'Brilluin zone Graphene (2p$_z$)'
-                     r' for high symmetry points', fontsize=16)
-    axestest = testplot.clipped_plotter()
-    axestest.set_title(r'Brilluin zone Graphene (2p$_z$)'
-                       r' for high symmetry points', fontsize=16)
-    # testplot.plotter_highsympoints(axestest, linecolor='maroon',
-    #                                labelcolor='red')
-    plt.show()
+    # # testing solver and plotter using simplified system
+    # test = GraphenePz(energy2p=0, t=-3.033, s=0.129, amount=500)
+    # testsolve = SolverTwoDimensions(test)
+    # testplot = Visualizer(testsolve)
+    # axtest = testplot.highsym_bs()
+    # axtest.set_title(r'Brilluin zone Graphene (2p$_z$)'
+    #                  r' for high symmetry points', fontsize=16)
+    # axestest = testplot.clipped_plotter()
+    # axestest.set_title(r'Brilluin zone Graphene (2p$_z$)'
+    #                    r' for high symmetry points', fontsize=16)
+    # # testplot.plotter_highsympoints(axestest, linecolor='maroon',
+    # #                                labelcolor='red')
+    # plt.show()
     # actual calculations for full system
     graphene = Graphene(energy2s=-8.868, energy2p=0, hss=-6.769, Sss=0.212,
                         hsp=-5.580, Ssp=0.102, hsig=-5.037, Ssig=0.146,
