@@ -6,7 +6,7 @@ graphene using only the 2p_z orbitals and using the 2s and all 2p orbitals.
 Dylan Assinner (dylan.assinner@student.uantwerpen.be) and
 Ella Bernaerts (ella.bernaerts@student.uantwerpen.be)
 
-last updated: 2026-11-30
+last updated: 2026-12-3
 """
 
 from abc import ABC, abstractmethod
@@ -561,7 +561,7 @@ class Visualizer:
         secondax.set_yticklabels([])
         return ax
 def DOShighsymmetry(SolverTwoDimensions):
-    alleigenvalues, dimensions = SolverTwoDimensions.eigenvalues_solver()
+    alleigenvalues=SolverTwoDimensions.eigenvalues_high_simmetry()
     listofeigenvalues=alleigenvalues.flatten()
     graphene_plotter = Visualizer(SolverTwoDimensions)
     #reuse axis made in visualiser
