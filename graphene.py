@@ -597,8 +597,29 @@ def DOShighsymmetry(SolverTwoDimensions):
     ax_dos.set_xlabel('DOS')
     ax_dos.set_title('Density of States')
 
-
 def DOS(SolverTwoDimensions):
+    alleigenvalues, dimensions = SolverTwoDimensions.eigenvalues_solver()
+    listofeigenvalues = alleigenvalues.flatten()
+    graphene_plotter = Visualizer(SolverTwoDimensions)
+    ax_band = graphene_plotter.clipped_plotter()
+    fig = ax_band.figure
+    ax_band.set_position([0.05, 0.1, 0.55, 0.8])  # [left,bottom,width,height]
+    ax_dos = fig.add_axes([0.7, 0.1, 0.25, 0.8])
+    zmin, zmax = ax_band.get_zlim()
+    energy_ticks = ax_band.get_zticks()
+
+    ax_dos.hist(listofeigenvalues,bins=50,orientation='horizontal',edgecolor='darkslategray',density=True)
+    ax_dos.set_ylim(zmin, zmax)
+    ax_dos.set_yticks(energy_ticks)
+
+    ax_band.set_title(r'Bandstructure Graphene (2s, 2p$_x$, 2p$_y$, 2p$_z$)')
+    ax_band.set_zlabel('Energy')
+    ax_dos.set_xlabel('DOS')
+    ax_dos.set_ylabel('Energy')
+    ax_dos.set_title('Density of States')
+
+
+def DOS3D(SolverTwoDimensions): #this function for DOS is wrong!
     alleigenvalues, dimensions =SolverTwoDimensions.eigenvalues_solver()
     bins = 50  # bins for histogram DOS
     setsofeigenvalues = alleigenvalues.shape[0]  # amount of slices
