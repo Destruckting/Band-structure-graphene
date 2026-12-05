@@ -6,7 +6,7 @@ graphene using only the 2p_z orbitals and using the 2s and all 2p orbitals.
 Dylan Assinner (dylan.assinner@student.uantwerpen.be) and
 Ella Bernaerts (ella.bernaerts@student.uantwerpen.be)
 
-last updated: 2026-12-3
+last updated: 2026-12-5
 """
 
 from abc import ABC, abstractmethod
