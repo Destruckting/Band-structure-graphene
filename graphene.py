@@ -595,7 +595,7 @@ def DOShighsymmetry(SolverTwoDimensions):
     ax_dos.hist(listofeigenvalues, bins=50, orientation='horizontal', edgecolor='darkslategray', density=True)
     ax_band.set_title(r'Bandstructure Graphene (2s, 2p$_x$,2$p_y$,2$p_z$)')
     ax_dos.set_xlabel('DOS')
-    ax_dos.set_title('Density of States')
+    ax_dos.set_title('DOS high symmetry points')
 
 def DOS(SolverTwoDimensions):
     alleigenvalues, dimensions = SolverTwoDimensions.eigenvalues_solver()
