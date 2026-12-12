@@ -583,83 +583,36 @@ class Visualizer:
         ax.plot_surface(x, y, fermi, color="red", edgecolor="maroon",
                             linewidth=0.5)
 
-def DOShighsymmetry(SolverTwoDimensions):
-    alleigenvalues=SolverTwoDimensions.eigenvalues_high_simmetry()
-    listofeigenvalues=alleigenvalues.flatten()
-    graphene_plotter = Visualizer(SolverTwoDimensions)
-    #reuse axis made in visualiser
-    ax_band = graphene_plotter.highsym_bs()
-    fig = ax_band.figure
-    ax_band.set_position([0.05, 0.1, 0.6, 0.8]) #[left,bottom,width,height]
-    ax_dos=fig.add_axes([0.7, 0.1, 0.25, 0.8],sharey=ax_band)
-    ax_dos.hist(listofeigenvalues, bins=50, orientation='horizontal', edgecolor='darkslategray', density=True)
-    ax_band.set_title(r'Bandstructure Graphene (2s, 2p$_x$,2$p_y$,2$p_z$)')
-    ax_dos.set_xlabel('DOS')
-    ax_dos.set_title('DOS high symmetry points')
+    def DOShighsymmetry(self, ax):
+        alleigenvalues=self.solver.eigenvalues_high_simmetry()
+        listofeigenvalues=alleigenvalues.flatten()
+        #reuse axis made in visualiser
+        fig = ax.figure
+        ax.set_position([0.05, 0.1, 0.6, 0.8]) #[left,bottom,width,height]
+        ax_dos=fig.add_axes([0.7, 0.1, 0.25, 0.8],sharey=ax)
+        ax_dos.hist(listofeigenvalues, bins=50, orientation='horizontal', edgecolor='darkslategray', density=True)
+        ax.set_title(r'Bandstructure Graphene (2s, 2p$_x$,2$p_y$,2$p_z$)')
+        ax_dos.set_xlabel('DOS')
+        ax_dos.set_title('DOS high symmetry points')
 
-def DOS(SolverTwoDimensions):
-    alleigenvalues, dimensions = SolverTwoDimensions.eigenvalues_solver()
-    listofeigenvalues = alleigenvalues.flatten()
-    graphene_plotter = Visualizer(SolverTwoDimensions)
-    ax_band = graphene_plotter.clipped_plotter()
-    fig = ax_band.figure
-    ax_band.set_position([0.05, 0.1, 0.55, 0.8])  # [left,bottom,width,height]
-    ax_dos = fig.add_axes([0.7, 0.1, 0.25, 0.8])
-    zmin, zmax = ax_band.get_zlim()
-    energy_ticks = ax_band.get_zticks()
+    def DOS(self, ax):
+        alleigenvalues, dimensions = self.solver.eigenvalues_solver()
+        listofeigenvalues = alleigenvalues.flatten()
+        fig = ax.figure
+        ax.set_position([0.05, 0.1, 0.55, 0.8])  # [left,bottom,width,height]
+        ax_dos = fig.add_axes([0.7, 0.1, 0.25, 0.8])
+        zmin, zmax = ax.get_zlim()
+        energy_ticks = ax.get_zticks()
 
-    ax_dos.hist(listofeigenvalues,bins=50,orientation='horizontal',edgecolor='darkslategray',density=True)
-    ax_dos.set_ylim(zmin, zmax)
-    ax_dos.set_yticks(energy_ticks)
+        ax_dos.hist(listofeigenvalues,bins=50,orientation='horizontal',edgecolor='darkslategray',density=True)
+        ax_dos.set_ylim(zmin, zmax)
+        ax_dos.set_yticks(energy_ticks)
 
-    ax_band.set_title(r'Bandstructure Graphene (2s, 2p$_x$, 2p$_y$, 2p$_z$)')
-    ax_band.set_zlabel('Energy')
-    ax_dos.set_xlabel('DOS')
-    ax_dos.set_ylabel('Energy')
-    ax_dos.set_title('Density of States')
-
-
-def DOS3D(SolverTwoDimensions): #this function for DOS is wrong!
-    alleigenvalues, dimensions =SolverTwoDimensions.eigenvalues_solver()
-    bins = 50  # bins for histogram DOS
-    setsofeigenvalues = alleigenvalues.shape[0]  # amount of slices
-    energy_min = np.min(alleigenvalues) #starting point histogram
-    energy_max = np.max(alleigenvalues) #ending point histogram
-    bin_edges = np.linspace(energy_min, energy_max, bins + 1)
-
-    #using bar3d() function for 3d histogram requires (x,y,z) positions for the 3d bars
-    x = []
-    for i in range(setsofeigenvalues):
-        templist = []
-        for j in range(bins):
-            templist.append(j + 1)
-        x.extend(templist)
-    y=[]
-    for i in range(setsofeigenvalues):
-        binslist=(i+1)*np.ones(bins)
-        y.extend(binslist)
-    z = np.zeros(bins * setsofeigenvalues)
-
-    #arguments dx, dy, dz describe bar dimensions
-    dx = np.ones(bins * setsofeigenvalues) * (bin_edges[1] - bin_edges[0]) * 0.5
-    dy = np.ones(bins * setsofeigenvalues) * 0.5
-    #the height of the bar is the DOS:
-    dz = []
-    for i in range(setsofeigenvalues):
-        histogram, bin_edges = np.histogram(alleigenvalues[i,:,:].flatten(),bins=bins,range=[energy_min,energy_max])
-        #going through all k_y slices of the eigenvalues for one k_x
-        dz.extend(histogram)
-
-
-    #plot
-    fig, ax = plt.subplots(subplot_kw={"projection": "3d"})
-    ax.bar3d(z, y, x, dz, dy, dx)
-
-    ax.set_zlabel('bins')
-    ax.set_ylabel('slice nr')
-    ax.set_xlabel('DOS')
-    ax.set_title('Density of States full BS')
-    plt.show()
+        ax.set_title(r'Bandstructure Graphene (2s, 2p$_x$, 2p$_y$, 2p$_z$)')
+        ax.set_zlabel('Energy')
+        ax_dos.set_xlabel('DOS')
+        ax_dos.set_ylabel('Energy')
+        ax_dos.set_title('Density of States')
 
 
 if __name__ == "__main__":
@@ -692,6 +645,6 @@ if __name__ == "__main__":
     graphene_plotter.fermi_level_3D(axes3D)
     # graphene_plotter.plotter_highsympoints(axes3D, linecolor='maroon',
                                            # labelcolor='red')
-    DOShighsymmetry(graphene_solver)
-    DOS(graphene_solver)
+    graphene_plotter.DOShighsymmetry(axes)
+    graphene_plotter.DOS(axes3D)
     plt.show()

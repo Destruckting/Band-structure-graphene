@@ -11,21 +11,118 @@ last updated: 2026-12-3
 """
 
 from collections import namedtuple
-from graphene import Graphene, SolverTwoDimensions, Visualizer
+from graphene import MaterialTwoDim, SolverTwoDimensions, Visualizer
 import matplotlib.pyplot as plt
 import numpy as np
 from termcolor import colored
 
-class BoronNitride(Graphene):
+class BoronNitride(MaterialTwoDim):
     """Class containing the necessary data to solve the band structure
         of boron nitride using the 2s and all 2p orbitals.
         """
 
-    def __init__(self, *, energy2sNitride, energy2pNitride, **kwargs):
+    def __init__(self, *, energy2s, hss, Sss, hsp, Ssp, hsig, Ssig, **kwargs):
         """Initialize the Graphene class."""
         super().__init__(**kwargs)
-        self.esN= energy2sNitride
-        self.epN= energy2pNitride
+        self.hsigma = hsig
+        self.hss = hss
+        self.hsp = hsp
+        self.es = energy2s
+        self.sss = Sss
+        self.ssp = Ssp
+        self.ssigma = Ssig
+        # might look into dataclasses to lower amount of instance attributes
+
+    @property
+    def hsigma(self):
+        """H_sigma property."""
+        return self._hsigma
+
+    @hsigma.setter
+    def hsigma(self, newhsigma):
+        """H_sigma setter."""
+        if not isinstance(newhsigma, (float, int)):
+            raise TypeError(colored('Hsigma must be a '
+                                    'float or integer', 'red'))
+        self._hsigma = newhsigma
+
+    @property
+    def hss(self):
+        """Hss property."""
+        return self._hss
+
+    @hss.setter
+    def hss(self, newhss):
+        """Hss setter."""
+        if not isinstance(newhss, (float, int)):
+            raise TypeError(colored('Hss must be a '
+                                    'float or integer', 'red'))
+        self._hss = newhss
+
+    @property
+    def hsp(self):
+        """Hsp property."""
+        return self._hsp
+
+    @hsp.setter
+    def hsp(self, newhsp):
+        """Hsp setter."""
+        if not isinstance(newhsp, (float, int)):
+            raise TypeError(colored('Hsp must be a '
+                                    'float or integer', 'red'))
+        self._hsp = newhsp
+
+    @property
+    def es(self):
+        """Energy_2s property."""
+        return self._es
+
+    @es.setter
+    def es(self, newes):
+        """Energy_2s setter."""
+        if not isinstance(newes, (float, int)):
+            raise TypeError(colored('Es must be a '
+                                    'float or integer', 'red'))
+        self._es = newes
+
+    @property
+    def sss(self):
+        """Sss property."""
+        return self._sss
+
+    @sss.setter
+    def sss(self, newsss):
+        """Sss setter."""
+        if not isinstance(newsss, (float, int)):
+            raise TypeError(colored('Sss must be a '
+                                    'float or integer', 'red'))
+        self._sss = newsss
+
+    @property
+    def ssp(self):
+        """Ssp property."""
+        return self._ssp
+
+    @ssp.setter
+    def ssp(self, newssp):
+        """Ssp setter."""
+        if not isinstance(newssp, (float, int)):
+            raise TypeError(colored('Ssp must be a '
+                                    'float or integer', 'red'))
+        self._ssp = newssp
+
+    @property
+    def ssigma(self):
+        """Ssigma property."""
+        return self._ssigma
+
+    @ssigma.setter
+    def ssigma(self, newssigma):
+        """Ssigma setter."""
+        if not isinstance(newssigma, (float, int)):
+            raise TypeError(colored('ssigma must be a '
+                                    'float or integer', 'red'))
+        self._ssigma = newssigma
 
     def hamiltonian(self, kxa, kya):
         """Hamiltonian matrix."""
@@ -128,8 +225,8 @@ if __name__=="__main__":
     axes3D.set_title(r'Brilluin zone Graphene (2s, 2p$_x$, 2p$_y$, 2p$_z$)'
                      r' for high symmetry points', fontsize=16)
     hBN_plotter.fermi_level_3D(axes3D)
-    # graphene_plotter.plotter_highsympoints(axes3D, linecolor='maroon',
-    # labelcolor='red')
-    # DOShighsymmetry(graphene_solver)
-    # DOS(graphene_solver)
+    # hBN_plotter.plotter_highsympoints(axes3D, linecolor='maroon',
+    #                                   labelcolor='red')
+    # hBN_plotter.DOShighsymmetry(axes)
+    # hBN_plotter.DOS(axes3D)
     plt.show()
