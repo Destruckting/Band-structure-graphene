@@ -604,7 +604,7 @@ class Visualizer:
         zmin, zmax = ax.get_zlim()
         energy_ticks = ax.get_zticks()
 
-        ax_dos.hist(listofeigenvalues,bins=50,orientation='horizontal',edgecolor='darkslategray',density=True)
+        ax_dos.hist(listofeigenvalues,bins=1000,orientation='horizontal',edgecolor='darkslategray',density=True)
         ax_dos.set_ylim(zmin, zmax)
         ax_dos.set_yticks(energy_ticks)
 
