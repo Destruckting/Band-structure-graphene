@@ -13,6 +13,8 @@ from abc import ABC, abstractmethod
 from collections import namedtuple
 import numpy as np
 from scipy.linalg import eigh
+import matplotlib
+import mpl_toolkits
 import matplotlib.pyplot as plt
 from termcolor import colored
 from matplotlib.ticker import MultipleLocator
@@ -586,15 +588,10 @@ class Visualizer:
     def DOShighsymmetry(self, ax):
         alleigenvalues=self.solver.eigenvalues_high_simmetry()
         listofeigenvalues=alleigenvalues.flatten()
-        graphene_plotter = Visualizer(self.solver)
-        #reuse axis made in visualiser
-        ax_band = graphene_plotter.highsym_bs()
-        graphene_plotter.fermi_level_2D(ax_band)
-        fig = ax_band.figure
-        ax_band.set_position([0.05, 0.1, 0.6, 0.8]) #[left,bottom,width,height]
-        ax_dos=fig.add_axes([0.7, 0.1, 0.25, 0.8],sharey=ax_band)
+        fig = ax.figure
+        ax.set_position([0.05, 0.1, 0.6, 0.8]) #[left,bottom,width,height]
+        ax_dos=fig.add_axes([0.7, 0.1, 0.25, 0.8],sharey=ax)
         ax_dos.hist(listofeigenvalues, bins=1000, orientation='horizontal', edgecolor='darkslategray', density=True)
-        ax_band.set_title(r'Bandstructure Graphene (2s, 2p$_x$,2$p_y$,2$p_z$) high symmetry')
         ax_dos.set_xlabel('DOS')
         ax_dos.set_title('DOS high symmetry points')
 
@@ -619,21 +616,24 @@ class Visualizer:
         eigenwaarden_hexagon = alleigenwaarden[~outside_hex]
     
         listofeigenvalues = eigenwaarden_hexagon.flatten()
-        graphene_plotter = Visualizer(self.solver)
-        ax_band = graphene_plotter.clipped_plotter()
-        graphene_plotter.fermi_level_3D(ax_band)
-        fig = ax_band.figure
-        ax_band.set_position([0.05, 0.1, 0.55, 0.8])  # [left,bottom,width,height]
+        fig = ax.figure
+        ax.set_position([0.05, 0.1, 0.55, 0.8])  # [left,bottom,width,height]
         ax_dos = fig.add_axes([0.7, 0.1, 0.25, 0.8])
-        zmin, zmax = ax_band.get_zlim()
-        energy_ticks = ax_band.get_zticks()
+        if type(ax) == matplotlib.axes._axes.Axes:
+            zmin, zmax = ax.get_ylim()
+            energy_ticks = ax.get_yticks() 
+        elif type(ax) == mpl_toolkits.mplot3d.axes3d.Axes3D:
+            zmin, zmax = ax.get_zlim()
+            energy_ticks = ax.get_zticks()
+        else:
+            raise ValueError(colored("ax is not a matplotlib axes object", 'red'))
+
+        
     
         ax_dos.hist(listofeigenvalues,bins=1000,orientation='horizontal',edgecolor='darkslategray',density=True)
         ax_dos.set_ylim(zmin, zmax)
         ax_dos.set_yticks(energy_ticks)
     
-        ax_band.set_title(r'Bandstructure Graphene (2s, 2p$_x$, 2p$_y$, 2p$_z$)')
-        ax_band.set_zlabel('Energy')
         ax_dos.set_xlabel('DOS')
         ax_dos.set_ylabel('Energy')
         ax_dos.set_title('Density of States')
@@ -660,15 +660,14 @@ if __name__ == "__main__":
     graphene_solver = SolverTwoDimensions(graphene)
     graphene_plotter = Visualizer(graphene_solver)
     axes = graphene_plotter.highsym_bs()
-    axes.set_title(r'Brilluin zone Graphene (2s, 2p$_x$, 2p$_y$, 2p$_z$)'
-                   r' for high symmetry points', fontsize=16)
+    axes.set_title('Brillouin zone Graphene '
+                   ' for high symmetry points', fontsize=16)
     graphene_plotter.fermi_level_2D(axes)
     axes3D = graphene_plotter.clipped_plotter()
-    axes3D.set_title(r'Brilluin zone Graphene (2s, 2p$_x$, 2p$_y$, 2p$_z$)'
-                     r' for high symmetry points', fontsize=16)
+    axes3D.set_title('Brillouin zone Graphene', fontsize=16)
     graphene_plotter.fermi_level_3D(axes3D)
     # graphene_plotter.plotter_highsympoints(axes3D, linecolor='maroon',
                                            # labelcolor='red')
-    graphene_plotter.DOShighsymmetry(axes)
+    graphene_plotter.DOS(axes)
     graphene_plotter.DOS(axes3D)
     plt.show()
