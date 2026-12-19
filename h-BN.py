@@ -21,113 +21,42 @@ class BoronNitride(MaterialTwoDim):
         of boron nitride using the 2s and all 2p orbitals.
         """
 
-    def __init__(self, *, energy2s, hss, Sss, hsp, Ssp, hsig, Ssig, **kwargs):
+    def __init__(self, *, energy2sB, energy2sN, energy2pN,
+                 hss, hspx, hspy, hpxs, hpys, hpxpx, hpxpy, hpypx, hpypy,
+                 sss, sspx, sspy, spxs, spys, spxpx, spxpy, spypx, spypy,
+                 **kwargs):
         """Initialize the Graphene class."""
         super().__init__(**kwargs)
-        self.hsigma = hsig
+        self.esB = energy2sB
+        self.esN = energy2sN
+        self.epN = energy2pN
         self.hss = hss
-        self.hsp = hsp
-        self.es = energy2s
-        self.sss = Sss
-        self.ssp = Ssp
-        self.ssigma = Ssig
-        # might look into dataclasses to lower amount of instance attributes
+        self.hspx = hspx
+        self.hspy = hspy
+        self.hpxs = hpxs
+        self.hpys = hpys
+        self.hpxpx = hpxpx
+        self.hpxpy = hpxpy
+        self.hpypx = hpypx
+        self.hpypy = hpypy
+        self.sss = sss
+        self.sspx = sspx
+        self.sspy = sspy
+        self.spxs = spxs
+        self.spys = spys
+        self.spxpx = spxpx
+        self.spxpy = spxpy
+        self.spypx = spypx
+        self.spypy = spypy
 
-    @property
-    def hsigma(self):
-        """H_sigma property."""
-        return self._hsigma
+    #region properties and input protection
 
-    @hsigma.setter
-    def hsigma(self, newhsigma):
-        """H_sigma setter."""
-        if not isinstance(newhsigma, (float, int)):
-            raise TypeError(colored('Hsigma must be a '
-                                    'float or integer', 'red'))
-        self._hsigma = newhsigma
-
-    @property
-    def hss(self):
-        """Hss property."""
-        return self._hss
-
-    @hss.setter
-    def hss(self, newhss):
-        """Hss setter."""
-        if not isinstance(newhss, (float, int)):
-            raise TypeError(colored('Hss must be a '
-                                    'float or integer', 'red'))
-        self._hss = newhss
-
-    @property
-    def hsp(self):
-        """Hsp property."""
-        return self._hsp
-
-    @hsp.setter
-    def hsp(self, newhsp):
-        """Hsp setter."""
-        if not isinstance(newhsp, (float, int)):
-            raise TypeError(colored('Hsp must be a '
-                                    'float or integer', 'red'))
-        self._hsp = newhsp
-
-    @property
-    def es(self):
-        """Energy_2s property."""
-        return self._es
-
-    @es.setter
-    def es(self, newes):
-        """Energy_2s setter."""
-        if not isinstance(newes, (float, int)):
-            raise TypeError(colored('Es must be a '
-                                    'float or integer', 'red'))
-        self._es = newes
-
-    @property
-    def sss(self):
-        """Sss property."""
-        return self._sss
-
-    @sss.setter
-    def sss(self, newsss):
-        """Sss setter."""
-        if not isinstance(newsss, (float, int)):
-            raise TypeError(colored('Sss must be a '
-                                    'float or integer', 'red'))
-        self._sss = newsss
-
-    @property
-    def ssp(self):
-        """Ssp property."""
-        return self._ssp
-
-    @ssp.setter
-    def ssp(self, newssp):
-        """Ssp setter."""
-        if not isinstance(newssp, (float, int)):
-            raise TypeError(colored('Ssp must be a '
-                                    'float or integer', 'red'))
-        self._ssp = newssp
-
-    @property
-    def ssigma(self):
-        """Ssigma property."""
-        return self._ssigma
-
-    @ssigma.setter
-    def ssigma(self, newssigma):
-        """Ssigma setter."""
-        if not isinstance(newssigma, (float, int)):
-            raise TypeError(colored('ssigma must be a '
-                                    'float or integer', 'red'))
-        self._ssigma = newssigma
+    #endregion
 
     def hamiltonian(self, kxa, kya):
         """Hamiltonian matrix."""
         H = np.zeros([8, 8], dtype=complex)
-        H[0, 0] = self.es
+        H[0, 0] = self.esB
         H[1, 1] = self.ep
         H[2, 2] = self.ep
         H[3, 3] = self.ep
@@ -138,12 +67,14 @@ class BoronNitride(MaterialTwoDim):
         H[0, 4] = self.hss * (np.exp(1j * kxa / np.sqrt(3)) + 2 *
                               np.exp(-1j * kxa / (2 * np.sqrt(3))) *
                               np.cos(kya / 2))
-        H[0, 5] = self.hsp * (-np.exp(1j * kxa / np.sqrt(3)) +
+        H[0, 5] = self.hspx * (-np.exp(1j * kxa / np.sqrt(3)) +
                               np.exp(-1j * kxa / (2 * np.sqrt(3))) *
                               np.cos(kya / 2))
-        H[0, 6] = (self.hsp * -1j * np.sqrt(3) *
+        H[0, 6] = (self.hspy * -1j * np.sqrt(3) *
                    np.exp(-1 * 1j * kxa / (2 * np.sqrt(3))) * np.sin(kya / 2))
-        H[1, 4] = -H[0, 5]
+        H[1, 4] = -self.hspx * (-np.exp(1j * kxa / np.sqrt(3)) +
+                              np.exp(-1j * kxa / (2 * np.sqrt(3))) *
+                              np.cos(kya / 2))
         H[1, 5] = (-self.hsigma * np.exp(1j * kxa / np.sqrt(3)) +
                    (-self.hsigma / 2 + 3 * self.t / 2) *
                    np.exp(-1j * kxa / (2 * np.sqrt(3))) * np.cos(kya / 2))
@@ -212,7 +143,7 @@ class BoronNitride(MaterialTwoDim):
         return highsim(gamma, corner, mid)
 
 if __name__=="__main__":
-    hBN = Graphene(energy2s=-8.868, energy2p=0, hss=-6.769, Sss=0.212,
+    hBN = BoronNitride(energy2s=-8.868, energy2p=0, hss=-6.769, Sss=0.212,
                         hsp=-5.580, Ssp=0.102, hsig=-5.037, Ssig=0.146,
                         s=0.129, t=-3.033, amount=500)
     hBN_solver = SolverTwoDimensions(hBN)

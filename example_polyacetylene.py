@@ -97,9 +97,9 @@ class PolyAcetyleneTightBinding:
         x = np.linspace(-1, 1, 100)
         y = self.solved_eigenvalues()
         _, ax = plt.subplots()
-        ax.plot(x, y.pos, color='xkcd:bright blue', marker='none',
+        ax.plot(x, y.pos, color='black', marker='none',
                 label='positive eigenvalues')
-        ax.plot(x, y.neg, color='xkcd:deep blue', marker='none',
+        ax.plot(x, y.neg, color='black', marker='none',
                 label='negative eigenvalues')
         ax.set_xlabel(r'$\frac{ka}{\pi}$')
         ax.set_ylabel(r'$E$')
@@ -112,7 +112,7 @@ class PolyAcetyleneTightBinding:
         ax.yaxis.set_minor_locator(MultipleLocator(0.5))
         ax.margins(0, 0)
         ax.title.set_text('Band structure polyacetylene')
-        ax.legend()
+        # ax.legend()
         
     def plot_solved2(self, ax=None):
         """plotting the band structure from the expression of the eigenvalues"""
@@ -122,9 +122,9 @@ class PolyAcetyleneTightBinding:
         if ax is None:
             _, ax = plt.subplots()
 
-        ax.plot(x, y_pos, color='xkcd:bright blue', marker='none',
+        ax.plot(x, y_pos, color='black', marker='none',
                 label='positive eigenvalues')
-        ax.plot(x, y_neg, color='xkcd:deep blue', marker='none',
+        ax.plot(x, y_neg, color='black', marker='none',
                 label='negative eigenvalues')
         ax.set_xlabel(r'$\frac{ka}{\pi}$')
         ax.set_ylabel(r'$E$')
@@ -137,7 +137,7 @@ class PolyAcetyleneTightBinding:
         ax.yaxis.set_minor_locator(MultipleLocator(0.5))
         ax.margins(0, 0)
         ax.title.set_text('Band structure polyacetylene')
-        ax.legend()
+        # ax.legend()
         
     def plot_detsolver(self):
         """plotting the band structure from the determinant solver method"""
@@ -187,7 +187,7 @@ class PolyAcetyleneTightBinding:
             ax.yaxis.set_minor_locator(MultipleLocator(0.5))
             ax.margins(0, 0)
 
-        plt.tight_layout()
+        plt.tight_layout
 
 
 if __name__ == "__main__":
