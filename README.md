@@ -11,7 +11,7 @@ Afterward, we will try to use this code to calculate the band structure and DOS 
 - [x] Solver and Plotter implemented for simplified graphene model (only 2p_z orbitals)
 - [x] Solver and Plotter generalised
 - [x] Model created for simulation of graphene (2S, 2p_x, 2p_y and 2p_z orbitals)
-- [ ] DOS calculations based on the calculated eigenvalues
+- [x] DOS calculations based on the calculated eigenvalues
 - [ ] expanding the model for h-BN
 
 ## Repository structure

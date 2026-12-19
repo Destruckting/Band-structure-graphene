@@ -173,8 +173,7 @@ class PolyAcetyleneTightBinding:
 
         #Density of States histogram on the right
         #using D(E)=N(E)/V, the amount of bins over total energies
-        ax_dos.hist(all_energies, bins=50, orientation='horizontal',
-            color='mediumaquamarine', edgecolor='darkslategray', density=True)
+        ax_dos.hist(all_energies, bins=100, orientation='horizontal', edgecolor='darkslategray', density=True)
         ax_dos.set_xlabel('DOS')
         ax_dos.set_title('Density of States')
         ax_dos.set_xlim(0, 1.5)

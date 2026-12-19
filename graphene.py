@@ -6,7 +6,7 @@ graphene using only the 2p_z orbitals and using the 2s and all 2p orbitals.
 Dylan Assinner (dylan.assinner@student.uantwerpen.be) and
 Ella Bernaerts (ella.bernaerts@student.uantwerpen.be)
 
-last updated: 2026-12-5
+last updated: 2026-12-18
 """
 
 from abc import ABC, abstractmethod
@@ -584,32 +584,56 @@ class Visualizer:
                             linewidth=0.5)
 
     def DOShighsymmetry(self, ax):
-        alleigenvalues=self.solver.eigenvalues_high_simmetry()
+        alleigenvalues=SolverTwoDimensions.eigenvalues_high_simmetry()
         listofeigenvalues=alleigenvalues.flatten()
+        graphene_plotter = Visualizer(SolverTwoDimensions)
         #reuse axis made in visualiser
-        fig = ax.figure
-        ax.set_position([0.05, 0.1, 0.6, 0.8]) #[left,bottom,width,height]
-        ax_dos=fig.add_axes([0.7, 0.1, 0.25, 0.8],sharey=ax)
-        ax_dos.hist(listofeigenvalues, bins=50, orientation='horizontal', edgecolor='darkslategray', density=True)
-        ax.set_title(r'Bandstructure Graphene (2s, 2p$_x$,2$p_y$,2$p_z$)')
+        ax_band = graphene_plotter.highsym_bs()
+        graphene_plotter.fermi_level_2D(ax_band)
+        fig = ax_band.figure
+        ax_band.set_position([0.05, 0.1, 0.6, 0.8]) #[left,bottom,width,height]
+        ax_dos=fig.add_axes([0.7, 0.1, 0.25, 0.8],sharey=ax_band)
+        ax_dos.hist(listofeigenvalues, bins=1000, orientation='horizontal', edgecolor='darkslategray', density=True)
+        ax_band.set_title(r'Bandstructure Graphene (2s, 2p$_x$,2$p_y$,2$p_z$) high symmetry')
         ax_dos.set_xlabel('DOS')
         ax_dos.set_title('DOS high symmetry points')
 
     def DOS(self, ax):
-        alleigenvalues, dimensions = self.solver.eigenvalues_solver()
-        listofeigenvalues = alleigenvalues.flatten()
-        fig = ax.figure
-        ax.set_position([0.05, 0.1, 0.55, 0.8])  # [left,bottom,width,height]
+        alleigenwaarden, dimensions = SolverTwoDimensions.eigenvalues_solver()
+    
+        #hergebruik methode in clipped plotter om enkel eigenwaarde 1BZ te tellen
+        x, y = np.meshgrid(
+            SolverTwoDimensions.kxa,
+            SolverTwoDimensions.kya,
+            indexing="ij"
+        )
+        # creating hexagonal mask
+        abs_x = np.abs(x)
+        abs_y = np.abs(y)
+        radius = np.sqrt(SolverTwoDimensions.points.K.x ** 2 +
+                         SolverTwoDimensions.points.K.y ** 2)
+        outside_hex = ((abs_x > radius * np.sqrt(3) / 2) |
+                       (abs_y + abs_x / np.sqrt(3) > radius))
+    
+        # Behoud alleen de eigenwaarden binnen het hexagon
+        eigenwaarden_hexagon = alleigenwaarden[~outside_hex]
+    
+        listofeigenvalues = eigenwaarden_hexagon.flatten()
+        graphene_plotter = Visualizer(SolverTwoDimensions)
+        ax_band = graphene_plotter.clipped_plotter()
+        graphene_plotter.fermi_level_3D(ax_band)
+        fig = ax_band.figure
+        ax_band.set_position([0.05, 0.1, 0.55, 0.8])  # [left,bottom,width,height]
         ax_dos = fig.add_axes([0.7, 0.1, 0.25, 0.8])
-        zmin, zmax = ax.get_zlim()
-        energy_ticks = ax.get_zticks()
-
-        ax_dos.hist(listofeigenvalues,bins=50,orientation='horizontal',edgecolor='darkslategray',density=True)
+        zmin, zmax = ax_band.get_zlim()
+        energy_ticks = ax_band.get_zticks()
+    
+        ax_dos.hist(listofeigenvalues,bins=1000,orientation='horizontal',edgecolor='darkslategray',density=True)
         ax_dos.set_ylim(zmin, zmax)
         ax_dos.set_yticks(energy_ticks)
-
-        ax.set_title(r'Bandstructure Graphene (2s, 2p$_x$, 2p$_y$, 2p$_z$)')
-        ax.set_zlabel('Energy')
+    
+        ax_band.set_title(r'Bandstructure Graphene (2s, 2p$_x$, 2p$_y$, 2p$_z$)')
+        ax_band.set_zlabel('Energy')
         ax_dos.set_xlabel('DOS')
         ax_dos.set_ylabel('Energy')
         ax_dos.set_title('Density of States')
