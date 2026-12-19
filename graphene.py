@@ -584,9 +584,9 @@ class Visualizer:
                             linewidth=0.5)
 
     def DOShighsymmetry(self, ax):
-        alleigenvalues=SolverTwoDimensions.eigenvalues_high_simmetry()
+        alleigenvalues=self.solver.eigenvalues_high_simmetry()
         listofeigenvalues=alleigenvalues.flatten()
-        graphene_plotter = Visualizer(SolverTwoDimensions)
+        graphene_plotter = Visualizer(self.solver)
         #reuse axis made in visualiser
         ax_band = graphene_plotter.highsym_bs()
         graphene_plotter.fermi_level_2D(ax_band)
@@ -599,19 +599,19 @@ class Visualizer:
         ax_dos.set_title('DOS high symmetry points')
 
     def DOS(self, ax):
-        alleigenwaarden, dimensions = SolverTwoDimensions.eigenvalues_solver()
+        alleigenwaarden, dimensions = self.solver.eigenvalues_solver()
     
         #hergebruik methode in clipped plotter om enkel eigenwaarde 1BZ te tellen
         x, y = np.meshgrid(
-            SolverTwoDimensions.kxa,
-            SolverTwoDimensions.kya,
+            self.solver.kxa,
+            self.solver.kya,
             indexing="ij"
         )
         # creating hexagonal mask
         abs_x = np.abs(x)
         abs_y = np.abs(y)
-        radius = np.sqrt(SolverTwoDimensions.points.K.x ** 2 +
-                         SolverTwoDimensions.points.K.y ** 2)
+        radius = np.sqrt(self.solver.points.K.x ** 2 +
+                         self.solver.points.K.y ** 2)
         outside_hex = ((abs_x > radius * np.sqrt(3) / 2) |
                        (abs_y + abs_x / np.sqrt(3) > radius))
     
@@ -619,7 +619,7 @@ class Visualizer:
         eigenwaarden_hexagon = alleigenwaarden[~outside_hex]
     
         listofeigenvalues = eigenwaarden_hexagon.flatten()
-        graphene_plotter = Visualizer(SolverTwoDimensions)
+        graphene_plotter = Visualizer(self.solver)
         ax_band = graphene_plotter.clipped_plotter()
         graphene_plotter.fermi_level_3D(ax_band)
         fig = ax_band.figure
